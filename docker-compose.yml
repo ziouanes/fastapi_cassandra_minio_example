@@ -1,0 +1,35 @@
+version: '3.8'
+services:
+  fastapi:
+    build: .
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app
+      - ./static:/static
+    depends_on:
+      - cassandra
+      - minio
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra_db
+    ports:
+      - "9042:9042"
+    environment:
+      - CASSANDRA_START_RPC=true
+  minio:
+    image: minio/minio:latest
+    container_name: minio_storage
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+      - MINIO_CONSOLE_PORT=9001
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+volumes:
+  minio_data:

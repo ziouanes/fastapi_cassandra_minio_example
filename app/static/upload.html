@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload File</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h2>Upload File</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <label>Course ID: <input type="text" name="course_id" required></label><br><br>
+        <input type="file" name="file" required><br><br>
+        <button type="submit">Upload</button>
+    </form>
+    <hr>
+    <h2>Get Download Link</h2>
+    <form id="downloadForm">
+        <label>Course ID: <input type="text" name="course_id" required></label><br><br>
+        <label>Filename: <input type="text" name="filename" required></label><br><br>
+        <button type="submit">Get Download Link</button>
+    </form>
+    <div id="result"></div>
+    <script>
+        document.getElementById('uploadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const res = await fetch('/upload', { method: 'POST', body: formData });
+            document.getElementById('result').innerText = await res.text();
+        };
+        document.getElementById('downloadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const course_id = this.course_id.value;
+            const filename = this.filename.value;
+            const res = await fetch(`/download-link?course_id=${course_id}&filename=${filename}`);
+            document.getElementById('result').innerHTML = await res.text();
+        };
+    </script>
+</body>
+</html>
